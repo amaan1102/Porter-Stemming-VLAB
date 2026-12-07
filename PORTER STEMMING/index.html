@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Porter Stemming Algorithm | Virtual NLP Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fixed Pixel-Art Stadium Backdrop (Sky, Clouds, Floodlights, Stands, Turf, Track) -->
+  <canvas id="stadium-bg-canvas" aria-hidden="true"></canvas>
+  <!-- Stadium Track Overlay (Runner Sprite + Checkered Finish Flag in Practice Mode) -->
+  <canvas id="practice-track-overlay" class="practice-track-overlay hidden" aria-hidden="true"></canvas>
+
+  <!-- ===================================================================
+       SCREEN 1: START / SPLASH SCREEN (Reference Image 1)
+       =================================================================== -->
+  <section id="start-screen" class="start-screen" aria-label="Welcome Screen">
+    <div class="start-topbar">
+      <button id="start-sound-btn" class="utility-pixel-btn" type="button" aria-label="Toggle retro audio">
+        🔊 <span data-i18n="soundOn">SOUND ON</span>
+      </button>
+    </div>
+
+    <div class="start-hero-stack">
+      <h1 class="start-title pixel-outline-title">
+        <span class="block" data-i18n="titleLine1">PORTER STEMMING</span>
+        <span class="block" data-i18n="titleLine2">ALGORITHM</span>
+      </h1>
+
+      <div class="start-buttons-stack">
+        <button id="start-lab-btn" class="arcade-pill-btn arcade-btn-start" type="button">
+          <span data-i18n="startBtn">START</span>
+        </button>
+
+        <button id="open-language-btn" class="arcade-pill-btn arcade-btn-lang" type="button">
+          <span data-i18n="languageBtn">LANGUAGE</span>
+        </button>
+      </div>
+
+      <div id="active-lang-indicator" class="start-lang-pill">
+        <span>🇬🇧</span>
+        <span>English</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       SCREEN 2: VIRTUAL NLP LABORATORY (Reference Image 2)
+       =================================================================== -->
+  <div id="lab-screen" class="app-wrapper hidden">
+
+    <!-- Compact Top Utility Controls -->
+    <div class="lab-utility-bar">
+      <button id="back-to-start-btn" class="utility-pixel-btn" type="button" title="Return to Start Screen">
+        ◀ <span data-i18n="menuBtn">MENU</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <button id="lab-language-btn" class="utility-pixel-btn" type="button" title="Switch Language">
+          🌐 <span data-i18n="langShort">LANG</span>
+        </button>
+        <button id="sound-toggle-btn" class="utility-pixel-btn" type="button" aria-label="Toggle retro audio">
+          🔊 <span data-i18n="soundOn">SOUND ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Header Section (Reference Image 2) -->
+    <header class="stadium-header">
+      <h1 class="lab-title pixel-outline-title">
+        <span class="block" data-i18n="titleLine1">PORTER STEMMING</span>
+        <span class="block" data-i18n="titleLine2">ALGORITHM</span>
+      </h1>
+      <div class="lab-subbadge">
+        <span>🧪</span>
+        <span data-i18n="subBadge">VIRTUAL NLP LABORATORY EXPERIMENT</span>
+      </div>
+    </header>
+
+    <!-- Floating Pixel Navigation Bar (Reference Image 2) -->
+    <nav class="stadium-nav-bar" role="tablist" aria-label="Porter Stemming Lab Navigation">
+      <button class="nav-tab-btn active-nav-btn" data-tab="aim-section" role="tab" aria-selected="true" id="tab-aim" type="button">
+        <span class="nav-icon">🎯</span>
+        <span data-i18n="navAim">AIM</span>
+      </button>
+      <button class="nav-tab-btn" data-tab="theory-section" role="tab" aria-selected="false" id="tab-theory" type="button">
+        <span class="nav-icon">📖</span>
+        <span data-i18n="navTheory">THEORY</span>
+      </button>
+      <button class="nav-tab-btn" data-tab="demo-section" role="tab" aria-selected="false" id="tab-demo" type="button">
+        <span class="nav-icon">⚡</span>
+        <span data-i18n="navDemo">DEMO</span>
+      </button>
+      <button class="nav-tab-btn" data-tab="practice-section" role="tab" aria-selected="false" id="tab-practice" type="button">
+        <span class="nav-icon">🔧</span>
+        <span data-i18n="navPractice">PRACTICE</span>
+      </button>
+      <button class="nav-tab-btn" data-tab="references-section" role="tab" aria-selected="false" id="tab-references" type="button">
+        <span class="nav-icon">📚</span>
+        <span data-i18n="navReferences">REFERENCES</span>
+      </button>
+    </nav>
+
+    <!-- MAIN LAB SECTIONS -->
+    <main>
+
+      <!-- =================================================================
+           1. AIM SECTION (Exact Match to Reference Image 2)
+           ================================================================= -->
+      <section id="aim-section" class="page-section" role="tabpanel" aria-labelledby="tab-aim">
+        <div class="aim-hero-box">
+          <div class="flex items-center flex-wrap gap-3 mb-3">
+            <span class="core-aim-pill" data-i18n="coreAimBadge">CORE AIM</span>
+            <span class="text-xs font-pixel tracking-wider text-emerald-700 uppercase font-bold" data-i18n="expBadge">
+              VIRTUAL LAB - EXPERIMENT #04
+            </span>
+          </div>
+          <p class="aim-mandatory-text" data-i18n="aimSentence">
+            Aim: To understand and implement porter stemming algorithm to find the stem of a given word
+          </p>
+          <p class="text-slate-700 text-sm leading-relaxed" data-i18n="aimDesc">
+            Stemming is the fundamental Computational linguistics process of conflating inflected and derived words to their common morphological root or stem form. In information retrieval and natural language processing, the Porter Stemming Algorithm remains the definitive rule-based suffix-stripping standard.
+          </p>
+        </div>
+
+        <div class="lab-info-grid">
+          <!-- Card 1: LEARNING OBJECTIVES -->
+          <div class="pixel-panel-card">
+            <div class="pixel-panel-header">
+              <h2 class="pixel-panel-title">
+                <span>🎯</span>
+                <span data-i18n="objTitle">LEARNING OBJECTIVES</span>
+              </h2>
+            </div>
+            <div class="pixel-panel-body">
+              <ul class="text-sm space-y-3 text-slate-800 font-medium">
+                <li class="flex items-start gap-3">
+                  <span class="pixel-num-badge">1</span>
+                  <span data-i18n="obj1">Classify letters as consonants or vowels, including the context-sensitive handling of 'Y'.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="pixel-num-badge">2</span>
+                  <span data-i18n="obj2">Compute the word measure using the [C](VC)^m[V] structural form.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="pixel-num-badge">3</span>
+                  <span data-i18n="obj3">Apply condition checks (*S, *v*, *-d, *-o) across Steps 1 through 7.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Card 2: LAB APPARATUS -->
+          <div class="pixel-panel-card">
+            <div class="pixel-panel-header">
+              <h2 class="pixel-panel-title">
+                <span>🧪</span>
+                <span data-i18n="appTitle">LAB APPARATUS</span>
+              </h2>
+            </div>
+            <div class="pixel-panel-body">
+              <ul class="text-sm space-y-3 text-slate-800 font-medium">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-emerald-600 font-bold text-base leading-snug">✔</span>
+                  <span data-i18n="app1">Interactive Porter Rule Engine (Steps 1, 2a, 2b, 3, 4, 5, 6, 7).</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-emerald-600 font-bold text-base leading-snug">✔</span>
+                  <span data-i18n="app2">Real-Time Consonant/Vowel Measure Inspector.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Card 3: EXPECTED OUTCOMES -->
+          <div class="pixel-panel-card">
+            <div class="pixel-panel-header">
+              <h2 class="pixel-panel-title">
+                <span>⭐</span>
+                <span data-i18n="outTitle">EXPECTED OUTCOMES</span>
+              </h2>
+            </div>
+            <div class="pixel-panel-body">
+              <ul class="text-sm space-y-3 text-slate-800 font-medium">
+                <li class="flex items-start gap-2.5">
+                  <span class="text-amber-500 font-bold text-base leading-snug">★</span>
+                  <span data-i18n="out1">Accurately identify root stems for inflectional and derivational suffixes.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-amber-500 font-bold text-base leading-snug">★</span>
+                  <span data-i18n="out2">Trace ascending conditional transformations and stem clean-up stages.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="text-amber-500 font-bold text-base leading-snug">★</span>
+                  <span data-i18n="out3">Gain hands-on mastery by completing the paragraph race across the finish line.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           2. THEORY SECTION
+           ================================================================= -->
+      <section id="theory-section" class="page-section hidden" role="tabpanel" aria-labelledby="tab-theory">
+
+        <div class="pixel-panel-card">
+          <div class="pixel-panel-header">
+            <h2 class="pixel-panel-title"><span>📘</span> INTRODUCTION &amp; MORPHOLOGICAL DEFINITIONS</h2>
+            <span class="text-xs font-pixel bg-amber-300 text-slate-900 px-2.5 py-0.5 rounded border-2 border-slate-950 font-bold">Martin Porter (1980)</span>
+          </div>
+          <div class="pixel-panel-body">
+            <p class="text-slate-700 text-sm mb-4 leading-relaxed">
+              The Porter Stemmer is a rule-based algorithm developed by Martin Porter in 1980 at the University of Cambridge. It removes the common morphological and inflectional endings from words in English to normalize them for indexing, classification, and search retrieval.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+              <div class="definition-pill-c">
+                <div class="font-pixel text-xs font-bold text-emerald-900 mb-1">CONSONANT (C)</div>
+                <p class="text-xs text-emerald-950 leading-normal">
+                  A letter other than <strong>A, E, I, O, U</strong>, and <strong>Y</strong> (if it is preceded by a consonant).
+                </p>
+                <div class="text-[11px] text-emerald-800 mt-2 font-mono">Example: In "by", 'b' is C, 'y' is V. In "say", 'y' is C.</div>
+              </div>
+
+              <div class="definition-pill-v">
+                <div class="font-pixel text-xs font-bold text-amber-900 mb-1">VOWEL (V)</div>
+                <p class="text-xs text-amber-950 leading-normal">
+                  Any other letter (A, E, I, O, U, and Y if not preceded by a consonant).
+                </p>
+                <div class="text-[11px] text-amber-800 mt-2 font-mono">Example: In "happy", 'a' is V, and 'y' (following 'p') is V.</div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-lg border-3 border-slate-900 my-3">
+              <div class="text-xs font-pixel font-bold text-slate-800 mb-2">CANONICAL WORD FORMULA</div>
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="canonical-formula-badge">[C](VC)^m[V]</div>
+                <span class="text-xs text-slate-700">
+                  Where <code>C</code> = sequence of one or more consonants, <code>V</code> = sequence of one or more vowels, and <code>[C]</code> / <code>[V]</code> denote optional initial or terminal sequences.
+                </span>
+              </div>
+            </div>
+
+            <!-- Measure m Explanation -->
+            <div class="my-5">
+              <h3 class="font-lab-title font-bold text-base text-slate-900 mb-2">MEASURE OF A WORD (m)</h3>
+              <p class="text-xs text-slate-700 mb-3">
+                <strong>m</strong> is the measure of a word, defined as the number of times <code>V</code> is followed by <code>C</code> in the grouped pattern:
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
+                <div class="p-3 bg-emerald-50 rounded-lg border-2 border-emerald-600">
+                  <span class="text-emerald-900 font-bold block mb-1">m = 0 :</span>
+                  <div class="text-emerald-950">TREE (TR-EE -&gt; C V)</div>
+                  <div class="text-emerald-950">BY (B-Y -&gt; C V)</div>
+                  <div class="text-emerald-950">TR (C)</div>
+                </div>
+                <div class="p-3 bg-amber-50 rounded-lg border-2 border-amber-600">
+                  <span class="text-amber-900 font-bold block mb-1">m = 1 :</span>
+                  <div class="text-amber-950">TROUBLE (TR-OU-BL-E)</div>
+                  <div class="text-amber-950">OATS (OA-T-S)</div>
+                  <div class="text-amber-950">TREES (TR-EE-S)</div>
+                  <div class="text-amber-950">IVY (I-V-Y)</div>
+                </div>
+                <div class="p-3 bg-slate-100 rounded-lg border-2 border-slate-400">
+                  <span class="text-slate-900 font-bold block mb-1">m = 2 :</span>
+                  <div class="text-slate-900">TROUBLES (TR-OU-BL-ES)</div>
+                  <div class="text-slate-900">PRIVATE (PR-I-V-A-T-E)</div>
+                  <div class="text-slate-900">OATEN (OA-T-E-N)</div>
+                  <div class="text-slate-900">ORRERY (O-RR-E-RY)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Live Measure Tester -->
+            <div class="inspector-workbench">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <span class="font-pixel text-sm font-bold text-slate-900">🔬 LIVE MEASURE (m) INSPECTOR</span>
+                <span class="text-xs text-blue-800 font-semibold">Type any word to inspect its C/V structure</span>
+              </div>
+              <div class="flex gap-2 mb-3">
+                <input type="text" id="inspector-word-input" class="retro-input text-sm py-2" placeholder="e.g. trouble, oaten, caresses..." value="troubles" />
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-3 text-xs">
+                <span class="text-slate-600 self-center font-bold">Quick Presets:</span>
+                <button type="button" class="theory-sample-word-btn px-2.5 py-1 bg-white hover:bg-sky-100 border-2 border-slate-900 rounded text-slate-900 font-semibold" data-word="tree">tree (m=0)</button>
+                <button type="button" class="theory-sample-word-btn px-2.5 py-1 bg-white hover:bg-sky-100 border-2 border-slate-900 rounded text-slate-900 font-semibold" data-word="trouble">trouble (m=1)</button>
+                <button type="button" class="theory-sample-word-btn px-2.5 py-1 bg-white hover:bg-sky-100 border-2 border-slate-900 rounded text-slate-900 font-semibold" data-word="oaten">oaten (m=2)</button>
+                <button type="button" class="theory-sample-word-btn px-2.5 py-1 bg-white hover:bg-sky-100 border-2 border-slate-900 rounded text-slate-900 font-semibold" data-word="generalization">generalization (m=5)</button>
+              </div>
+
+              <div id="inspector-letters" class="flex flex-wrap gap-1.5 my-2"></div>
+
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono mt-3">
+                <div class="bg-white p-2.5 rounded border-2 border-slate-900 shadow-sm">
+                  <span class="text-slate-500 block text-[10px] font-bold">C/V SEQUENCE:</span>
+                  <span id="inspector-cv-seq" class="text-emerald-800 font-bold text-sm">C V C V C</span>
+                </div>
+                <div class="bg-white p-2.5 rounded border-2 border-slate-900 shadow-sm">
+                  <span class="text-slate-500 block text-[10px] font-bold">GROUPED FORM:</span>
+                  <span id="inspector-grouped" class="text-amber-800 font-bold text-sm">C V C V C</span>
+                </div>
+                <div class="bg-white p-2.5 rounded border-2 border-slate-900 shadow-sm">
+                  <span class="text-slate-500 block text-[10px] font-bold">MEASURE m:</span>
+                  <span id="inspector-m-val" class="text-blue-700 font-bold text-lg font-pixel">2</span>
+                </div>
+                <div class="bg-white p-2.5 rounded border-2 border-slate-900 shadow-sm">
+                  <span class="text-slate-500 block text-[10px] font-bold">CONDITIONS:</span>
+                  <span class="text-[11px] block">Vowel? <span id="cond-vowel" class="font-bold">YES</span></span>
+                  <span class="text-[11px] block">Double C? <span id="cond-double" class="font-bold">NO</span></span>
+                  <span class="text-[11px] block">*o (CVC)? <span id="cond-cvc" class="font-bold">NO</span></span>
+                  <span class="text-[11px] block">Ends S? <span id="cond-ends-s" class="font-bold">YES</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rule Conditions Table -->
+            <div class="my-4">
+              <h3 class="font-lab-title font-bold text-base text-slate-900 mb-2">RULE FORM &amp; CONDITIONS TABLE</h3>
+              <p class="text-xs text-slate-700 mb-2">
+                Rules are of the form: <code class="font-bold text-emerald-900 font-mono">(condition) S1 -&gt; S2</code> where <code>S1</code> and <code>S2</code> are suffixes.
+              </p>
+              <table class="retro-lab-table">
+                <thead>
+                  <tr>
+                    <th style="width: 140px;">Condition</th>
+                    <th>Meaning / Definition</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-mono font-bold text-amber-700 text-sm">m</td>
+                    <td>The measure of the stem (number of VC sequences)</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono font-bold text-emerald-700 text-sm">*S</td>
+                    <td>The stem ends with <code>S</code></td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono font-bold text-emerald-700 text-sm">*v*</td>
+                    <td>The stem contains a vowel</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono font-bold text-purple-700 text-sm">*d</td>
+                    <td>The stem ends with a double consonant (e.g. <code>-tt, -ss, -ll</code>)</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono font-bold text-rose-700 text-sm">*o</td>
+                    <td>The stem ends in <code>CVC</code> (where the second C is not <code>W</code>, <code>X</code>, or <code>Y</code>)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- The Porter Stemmer Steps (1 to 7) -->
+        <div class="pixel-panel-card">
+          <div class="pixel-panel-header">
+            <h2 class="pixel-panel-title"><span>📋</span> ALGORITHM RULE STEPS (STEPS 1–7)</h2>
+            <span class="text-xs font-pixel bg-white text-slate-900 px-2.5 py-0.5 rounded border-2 border-slate-950 font-bold">D Y Patil University Reference</span>
+          </div>
+          <div class="pixel-panel-body">
+            <div class="theory-steps-grid">
+              <!-- Step 1 -->
+              <div class="step-card">
+                <div class="step-card-header">
+                  <span class="step-badge">Step 1</span>
+                  <span class="text-xs font-bold text-slate-600">Plurals &amp; 3rd Person</span>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <code class="rule-code-box">SSES -&gt; SS</code>
+                    <div class="rule-ex-verified">caresses -&gt; caress</div>
+                  </div>
+                  <div>
+                    <code class="rule-code-box">IES -&gt; I</code>
+                    <div class="rule-ex-verified">ponies -&gt; poni</div>
+                    <div class="rule-ex-verified">ties -&gt; ti</div>
+                  </div>
+                  <div>
+                    <code class="rule-code-box">SS -&gt; SS</code>
+                    <div class="rule-ex-verified">caress -&gt; caress</div>
+                  </div>
+                  <div>
+                    <code class="rule-code-box">S -&gt; ε</code>
+                    <div class="rule-ex-verified">cats -&gt; cat</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 2a -->
+              <div class="step-card">
+                <div class="step-card-header">
+                  <span class="step-badge">Step 2a</span>
+                  <span class="text-xs font-bold text-slate-600">Past Tense &amp; Progressive</span>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <code class="rule-code-box">(m &gt; 0) EED -&gt; EE</code>
+                    <div class="rule-ex-verified">Condition verified: agreed -&gt; agree</div>
+                    <div class="rule-ex-unverified">Condition not verified: feed -&gt; feed</div>
+                  </div>
+                  <div>
+                    <code class="rule-code-box">(*v*) ED -&gt; ε</code>
+                    <div class="rule-ex-verified">Condition verified: plastered -&gt; plaster</div>
+                    <div class="rule-ex-unverified">Condition not verified: bled -&gt; bled</div>
+                  </div>
+                  <div>
+                    <code class="rule-code-box">(*v*) ING -&gt; ε</code>
+                    <div class="rule-ex-verified">Condition verified: motoring -&gt; motor</div>
+                    <div class="rule-ex-unverified">Condition not verified: sing -&gt; sing</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 2b -->
+              <div class="step-card">
+                <div class="step-card-header">
+                  <span class="step-badge">Step 2b</span>
+                  <span class="text-xs font-bold text-slate-600">Post-2a Stem Clean-up</span>
+                </div>
+                <p class="text-[11px] text-amber-800 font-semibold mb-2">Applied if 2nd or 3rd rule in 2a applies:</p>
+                <div class="space-y-2.5">
+                  <div>
+                    <code class="rule-code-box">AT -&gt; ATE</code>
+                    <div class="rule-ex-verified">conflat(ed) -&gt; conflate</div>
+                  </div>
+                  <div>
+                    <code class="rule-code-box">BL -&gt; BLE</code>
+                    <div class="rule-ex-verified">troubl(ing) -&gt; trouble</div>
+                  </div>
+                  <div>
+                    <code class="rule-code-box">(*d &amp; !(*L or *S or *Z)) -&gt; single letter</code>
+                    <div class="rule-ex-verified">hopp(ing) -&gt; hop, tann(ed) -&gt; tan</div>
+                    <div class="rule-ex-unverified">fall(ing) -&gt; fall (ends in L)</div>
+                  </div>
+                  <div>
+                    <code class="rule-code-box">(m = 1 &amp; *o) -&gt; E</code>
+                    <div class="rule-ex-verified">fil(ing) -&gt; file</div>
+                    <div class="rule-ex-unverified">fail(ing) -&gt; fail</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Steps 3 and 4 -->
+              <div class="step-card">
+                <div class="step-card-header">
+                  <span class="step-badge">Steps 3 &amp; 4</span>
+                  <span class="text-xs font-bold text-slate-600">Y-Elimination &amp; Derivational I</span>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <span class="font-bold text-xs text-slate-800 block">Step 3: Y-Elimination</span>
+                    <code class="rule-code-box">(*v*) Y -&gt; I</code>
+                    <div class="rule-ex-verified">Condition verified: happy -&gt; happi</div>
+                    <div class="rule-ex-unverified">Condition not verified: sky -&gt; sky</div>
+                  </div>
+                  <div class="pt-2 border-t border-slate-200">
+                    <span class="font-bold text-xs text-slate-800 block">Step 4: Derivational Morphology I</span>
+                    <code class="rule-code-box">(m &gt; 0) ATIONAL -&gt; ATE</code>
+                    <div class="rule-ex-verified">relational -&gt; relate</div>
+                    <code class="rule-code-box">(m &gt; 0) IZATION -&gt; IZE</code>
+                    <div class="rule-ex-verified">generalization -&gt; generalize</div>
+                    <code class="rule-code-box">(m &gt; 0) BILITI -&gt; BLE</code>
+                    <div class="rule-ex-verified">sensibiliti -&gt; sensible</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Steps 5 and 6 -->
+              <div class="step-card">
+                <div class="step-card-header">
+                  <span class="step-badge">Steps 5 &amp; 6</span>
+                  <span class="text-xs font-bold text-slate-600">Derivational II &amp; III</span>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <span class="font-bold text-xs text-slate-800 block">Step 5: Derivational Morphology II</span>
+                    <code class="rule-code-box">(m &gt; 0) ICATE -&gt; IC</code>
+                    <div class="rule-ex-verified">triplicate -&gt; triplic</div>
+                    <code class="rule-code-box">(m &gt; 0) FUL -&gt; ε</code>
+                    <div class="rule-ex-verified">hopeful -&gt; hope</div>
+                    <code class="rule-code-box">(m &gt; 0) NESS -&gt; ε</code>
+                    <div class="rule-ex-verified">goodness -&gt; good</div>
+                  </div>
+                  <div class="pt-2 border-t border-slate-200">
+                    <span class="font-bold text-xs text-slate-800 block">Step 6: Derivational Morphology III</span>
+                    <code class="rule-code-box">(m &gt; 0) ANCE -&gt; ε</code>
+                    <div class="rule-ex-verified">allowance -&gt; allow</div>
+                    <code class="rule-code-box">(m &gt; 0) ENT -&gt; ε</code>
+                    <div class="rule-ex-verified">dependent -&gt; depend</div>
+                    <code class="rule-code-box">(m &gt; 0) IVE -&gt; ε</code>
+                    <div class="rule-ex-verified">effective -&gt; effect</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 7 -->
+              <div class="step-card">
+                <div class="step-card-header">
+                  <span class="step-badge">Step 7</span>
+                  <span class="text-xs font-bold text-slate-600">Final Clean-up (-e &amp; -l)</span>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <span class="font-bold text-xs text-slate-800 block">Step 7a: E-Elimination</span>
+                    <code class="rule-code-box">(m &gt; 1) E -&gt; ε</code>
+                    <div class="rule-ex-verified">probate -&gt; probat</div>
+                    <code class="rule-code-box">(m = 1 &amp; !*o) E -&gt; ε</code>
+                    <div class="rule-ex-verified">cease -&gt; ceas</div>
+                  </div>
+                  <div class="pt-2 border-t border-slate-200">
+                    <span class="font-bold text-xs text-slate-800 block">Step 7b: Double L Reduction</span>
+                    <code class="rule-code-box">(m &gt; 1 &amp; *d &amp; *L) -&gt; single letter</code>
+                    <div class="rule-ex-verified">Condition verified: controll -&gt; control</div>
+                    <div class="rule-ex-unverified">Condition not verified: roll -&gt; roll (m=1)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center text-xs text-slate-600 flex-wrap gap-2">
+              <span>Reference slide curriculum: D Y Patil University</span>
+              <a href="https://text-processing.com/demo/stem/" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold hover:underline">
+                https://text-processing.com/demo/stem/ ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           3. DEMO SECTION
+           ================================================================= -->
+      <section id="demo-section" class="page-section hidden" role="tabpanel" aria-labelledby="tab-demo">
+        <div class="pixel-panel-card">
+          <div class="pixel-panel-header">
+            <h2 class="pixel-panel-title"><span>⚡</span> DEMO CHALLENGE: FIND THE STEM OF THE GIVEN WORD</h2>
+            <button id="demo-next-btn" class="retro-btn retro-btn-gold text-xs py-1.5 px-3" type="button">
+              🎲 NEXT WORD
+            </button>
+          </div>
+          <div class="pixel-panel-body">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <div class="p-6 bg-slate-50 border-3 border-slate-950 rounded-lg text-center shadow-sm mb-4">
+                  <span class="text-xs font-pixel font-bold text-slate-500 uppercase">Target Word</span>
+                  <div id="demo-target-word" class="font-lab-title font-bold text-3xl text-emerald-800 my-2 tracking-wide">caresses</div>
+                  <span id="demo-target-hint" class="text-xs font-mono font-semibold text-blue-700">Target Focus: Step 1: Plurals</span>
+                </div>
+
+                <div class="space-y-3">
+                  <label for="demo-user-input" class="block font-lab-title font-bold text-sm text-slate-900">
+                    Enter the stem of this word:
+                  </label>
+                  <div class="flex gap-2">
+                    <input type="text" id="demo-user-input" class="retro-input" placeholder="Type predicted stem..." autocomplete="off" />
+                    <button id="demo-submit-btn" class="retro-btn retro-btn-gold shrink-0" type="button">
+                      CHECK STEM
+                    </button>
+                  </div>
+
+                  <div id="demo-feedback" class="p-3 rounded-lg border-2 border-slate-300 bg-white text-sm text-slate-800 font-medium">
+                    Enter the stem of the word above and click "Check Stem" or press Enter!
+                  </div>
+                </div>
+
+                <div class="mt-6 pt-5 border-t-2 border-slate-200">
+                  <span class="font-lab-title font-bold text-sm text-slate-800 block mb-2">TEST ANY CUSTOM WORD:</span>
+                  <div class="flex gap-2">
+                    <input type="text" id="demo-custom-word-input" class="retro-input text-sm" placeholder="Type custom word (e.g. generalized)..." />
+                    <button id="demo-custom-run-btn" class="retro-btn retro-btn-emerald text-xs shrink-0" type="button">
+                      TRACE WORD
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-lab-title font-bold text-base text-slate-900">ALGORITHM TRACE BREAKDOWN</h3>
+                  <span class="text-xs font-bold text-emerald-800">Step-by-step verification</span>
+                </div>
+                <div id="demo-trace-steps" class="space-y-2 max-h-[460px] overflow-y-auto pr-1">
+                  <div class="text-center text-slate-500 text-xs py-8 font-mono">
+                    Submit your stem to reveal the step-by-step Porter execution trace.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. PRACTICE SECTION (Matches Reference Image + Multi-Paragraphs)
+           ================================================================= -->
+      <section id="practice-section" class="page-section hidden" role="tabpanel" aria-labelledby="tab-practice">
+        <div class="practice-compact-shell">
+          <!-- Passage Selector Pills -->
+          <div id="practice-passage-switcher" class="passage-switcher-bar" aria-label="Select Practice Paragraph"></div>
+
+          <!-- Unified Challenge Stack Card -->
+          <div class="practice-unified-card">
+            <!-- Top Blue Header -->
+            <div class="pixel-panel-header">
+              <h2 class="pixel-panel-title text-base">
+                <span id="practice-passage-emoji">⚽</span>
+                <span id="practice-passage-title">FOOTBALL CHAMPIONSHIP STEMMING CHALLENGE</span>
+              </h2>
+              <span class="text-xs font-pixel font-bold bg-amber-300 text-slate-950 border-2 border-slate-950 px-2.5 py-0.5 rounded">10 TARGET WORDS</span>
+            </div>
+
+            <!-- Reading Passage -->
+            <div class="practice-reading-body">
+              <p class="text-xs text-slate-600 font-medium mb-2">
+                Read the passage below, then select the root word for each of the 10 target words to sprint the runner across the finish line:
+              </p>
+              <div id="practice-interactive-paragraph" class="practice-reading-box"></div>
+            </div>
+
+            <!-- Scoreboard HUD -->
+            <div class="scoreboard-hud">
+              <div class="hud-stat-box">
+                <div class="hud-label">SCORE</div>
+                <div id="practice-score-val" class="hud-val text-amber-600">0</div>
+              </div>
+              <div class="hud-stat-box">
+                <div class="hud-label">STREAK</div>
+                <div id="practice-streak-val" class="hud-val text-emerald-700">0x</div>
+              </div>
+              <div class="hud-stat-box">
+                <div class="hud-label">RACE PROGRESS</div>
+                <div id="practice-progress-pct" class="hud-val text-slate-900">0% (0/10)</div>
+              </div>
+              <div class="hud-stat-box">
+                <div class="hud-label">TIMER</div>
+                <div id="practice-timer-val" class="hud-val text-rose-700 font-mono">00:00</div>
+              </div>
+            </div>
+
+            <!-- Question Header -->
+            <div class="pixel-panel-header">
+              <div>
+                <span id="practice-question-counter" class="text-[11px] font-pixel font-bold text-amber-300 block leading-tight">QUESTION 1 OF 10</span>
+                <h3 class="pixel-panel-title text-base">
+                  WHAT IS THE ROOT WORD OF <span id="practice-current-word" class="font-mono text-amber-300 underline decoration-amber-300 underline-offset-4 ml-1">CHAMPIONSHIP</span> ?
+                </h3>
+              </div>
+              <div class="flex gap-2">
+                <button id="practice-hint-btn" class="retro-btn retro-btn-white text-xs py-1 px-2.5" type="button" title="Show rule hint">
+                  💡 HINT
+                </button>
+                <button id="practice-skip-btn" class="retro-btn retro-btn-gold text-xs py-1 px-2.5" type="button" title="Reveal stem and sprint">
+                  SKIP ⏭
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 Horizontal Choice Cards + Feedback -->
+            <div class="p-3.5 bg-white">
+              <div id="practice-choices-container" class="practice-choices-grid"></div>
+              <div id="practice-feedback-box" class="practice-feedback-bar">
+                🏁 Championship Match Ready! Select the root word for "Championship" below.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Victory Modal -->
+        <div id="practice-victory-modal" class="pixel-modal-overlay hidden">
+          <div class="pixel-modal-card">
+            <div class="pixel-panel-header justify-center">
+              <h3 class="pixel-panel-title">🏆 CHAMPIONSHIP VICTORY!</h3>
+            </div>
+            <div class="p-6">
+              <div class="text-5xl mb-2">🏆</div>
+              <p class="text-sm text-slate-700 font-semibold">The pixel runner crossed the finish line!</p>
+              <div id="practice-victory-stats"></div>
+              <div class="flex justify-center flex-wrap gap-3 mt-4">
+                <button id="practice-play-again-btn" class="retro-btn retro-btn-gold text-xs" type="button">
+                  🔄 RACE AGAIN
+                </button>
+                <button id="practice-next-passage-btn" class="retro-btn retro-btn-emerald text-xs" type="button">
+                  ⏭ NEXT PARAGRAPH
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           5. REFERENCES SECTION
+           ================================================================= -->
+      <section id="references-section" class="page-section hidden" role="tabpanel" aria-labelledby="tab-references">
+        <div class="pixel-panel-card">
+          <div class="pixel-panel-header">
+            <h2 class="pixel-panel-title"><span>📚</span> NLP TEXTBOOKS &amp; ACADEMIC REFERENCES</h2>
+            <span class="text-xs font-pixel bg-white text-slate-900 px-2.5 py-0.5 rounded border-2 border-slate-950 font-bold">Verified Literature</span>
+          </div>
+          <div class="pixel-panel-body">
+            <p class="text-slate-700 text-sm mb-4 leading-relaxed">
+              Explore standard computational linguistics literature, textbook chapters, and foundational research papers documenting the Porter Stemming Algorithm, morphological analysis, and text normalization.
+            </p>
+
+            <div class="space-y-3">
+              <a href="https://web.stanford.edu/~jurafsky/slp3/" target="_blank" rel="noopener noreferrer" class="reference-card-link">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <span class="font-lab-title font-bold text-base text-blue-900">1. Speech and Language Processing</span>
+                  <span class="text-xs font-bold text-emerald-700 font-mono">Stanford University ↗</span>
+                </div>
+                <div class="text-xs text-slate-800 mt-1">
+                  <strong>Authors:</strong> Daniel Jurafsky and James H. Martin.
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5">
+                  Chapter 2: Regular Expressions, Text Normalization, and Tokenization. In-depth analysis of morphological parsing, lemmatization vs. stemming, and suffix-stripping cascades.
+                </div>
+              </a>
+
+              <a href="https://nlp.stanford.edu/IR-book/" target="_blank" rel="noopener noreferrer" class="reference-card-link">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <span class="font-lab-title font-bold text-base text-blue-900">2. Introduction to Information Retrieval</span>
+                  <span class="text-xs font-bold text-emerald-700 font-mono">Cambridge University Press ↗</span>
+                </div>
+                <div class="text-xs text-slate-800 mt-1">
+                  <strong>Authors:</strong> Christopher D. Manning, Prabhakar Raghavan, and Hinrich Schütze.
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5">
+                  Chapter 2.2: Stemming and Lemmatization. Discusses vocabulary reduction, inverted indexing performance, Porter stemmer rules, and evaluation in web search.
+                </div>
+              </a>
+
+              <a href="https://www.nltk.org/book/" target="_blank" rel="noopener noreferrer" class="reference-card-link">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <span class="font-lab-title font-bold text-base text-blue-900">3. Natural Language Processing with Python (NLTK Book)</span>
+                  <span class="text-xs font-bold text-emerald-700 font-mono">O'Reilly / nltk.org ↗</span>
+                </div>
+                <div class="text-xs text-slate-800 mt-1">
+                  <strong>Authors:</strong> Steven Bird, Ewan Klein, and Edward Loper.
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5">
+                  Chapter 3: Processing Raw Text. Practical implementation of <code>nltk.stem.porter.PorterStemmer</code>, regular expression substitutions, and token-level pipeline engineering.
+                </div>
+              </a>
+
+              <a href="https://tartarus.org/martin/PorterStemmer/" target="_blank" rel="noopener noreferrer" class="reference-card-link">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <span class="font-lab-title font-bold text-base text-blue-900">4. An Algorithm for Suffix Stripping (Original Paper, 1980)</span>
+                  <span class="text-xs font-bold text-emerald-700 font-mono">Program, 14(3) ↗</span>
+                </div>
+                <div class="text-xs text-slate-800 mt-1">
+                  <strong>Author:</strong> Martin F. Porter.
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5">
+                  The original 1980 publication introducing the multi-phase algorithm, condition rules (m, *S, *v*, *d, *o), and official ANSI C and Snowball specifications.
+                </div>
+              </a>
+
+              <a href="https://mitpress.mit.edu/9780262133609/foundations-of-statistical-natural-language-processing/" target="_blank" rel="noopener noreferrer" class="reference-card-link">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <span class="font-lab-title font-bold text-base text-blue-900">5. Foundations of Statistical Natural Language Processing</span>
+                  <span class="text-xs font-bold text-emerald-700 font-mono">MIT Press ↗</span>
+                </div>
+                <div class="text-xs text-slate-800 mt-1">
+                  <strong>Authors:</strong> Christopher D. Manning and Hinrich Schütze.
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5">
+                  Comprehensive reference on statistical modeling, computational morphology, word tokenization, and linguistic representation.
+                </div>
+              </a>
+
+              <div class="p-4 bg-slate-50 rounded-lg border-3 border-slate-900">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <span class="font-lab-title font-bold text-base text-slate-900">6. Academic Curriculum &amp; Virtual Lab Demo</span>
+                  <span class="text-xs font-bold text-slate-600">D Y Patil University</span>
+                </div>
+                <div class="text-xs text-slate-600 mt-1">
+                  Curriculum slides on Natural Language Processing &amp; Information Retrieval, and online demonstration at <a href="https://text-processing.com/demo/stem/" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold hover:underline">text-processing.com/demo/stem/</a>.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="mt-6 text-center text-xs text-white font-pixel tracking-wide drop-shadow-[0_2px_0_rgba(0,0,0,0.9)]">
+      <p>Porter Stemming Algorithm Interactive Virtual Lab &bull; Computer Science &amp; NLP Curriculum</p>
+    </footer>
+  </div>
+
+  <!-- ===================================================================
+       LANGUAGE SELECTION MODAL (Triggered by LANGUAGE / LANG buttons)
+       =================================================================== -->
+  <div id="language-modal" class="pixel-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lang-modal-title">
+    <div class="pixel-modal-card">
+      <div class="pixel-panel-header justify-between">
+        <h2 id="lang-modal-title" class="pixel-panel-title">
+          <span>🌐</span>
+          <span data-i18n="langModalTitle">SELECT LANGUAGE</span>
+        </h2>
+        <button id="close-language-x" class="text-white font-pixel text-lg px-2 hover:text-amber-300" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="p-5 text-left">
+        <p class="text-xs text-slate-600 font-medium mb-3" data-i18n="langModalSubtitle">Choose your preferred interface language</p>
+        <div id="language-options-list" class="space-y-2.5 mb-5"></div>
+        <div class="flex justify-end">
+          <button id="close-language-modal-btn" class="retro-btn retro-btn-gold text-xs" type="button">
+            <span data-i18n="closeBtn">DONE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="stadium.js"></script>
+  <script src="i18n.js"></script>
+  <script src="porter.js"></script>
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="practice.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
